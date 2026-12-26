@@ -215,6 +215,6 @@ npm test
 npm run test:e2e
 ```
 
-- 단위 테스트는 `src/**/*.test.ts(x)`에 둔다 (`vite.config.ts:8`).
+- 단위 테스트는 `src/**/*.test.ts(x)`에 둔다 (`vite.config.ts:10`).
 - e2e 테스트는 `e2e/`에 두고 5174 포트의 개발 서버에서 실행된다 (`playwright.config.ts:7`, `playwright.config.ts:11`).
 - 단계마다 사용자가 직접 확인할 방법을 함께 안내하고, 승인 후 커밋한다.

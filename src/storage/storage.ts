@@ -11,7 +11,8 @@ export interface AppStorage {
   subscribe(listener: () => void): () => void
 }
 
-export const STORAGE_KEY = 'todo-app'
+// 같은 계정의 다른 GitHub Pages 앱과 localStorage를 공유하므로 겹치지 않는 이름을 쓴다
+export const STORAGE_KEY = 'todo-planner'
 
 export class CorruptDataError extends Error {
   override name = 'CorruptDataError'

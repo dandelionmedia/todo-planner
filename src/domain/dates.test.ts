@@ -1,5 +1,14 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { addDays, formatDate, isDateString, isInPeriod, overlapsYear, today, weekOf } from './dates.ts'
+import {
+  addDays,
+  formatDate,
+  formatPeriod,
+  isDateString,
+  isInPeriod,
+  overlapsYear,
+  today,
+  weekOf,
+} from './dates.ts'
 
 afterEach(() => {
   vi.unstubAllEnvs()
@@ -56,4 +65,9 @@ test('화면에 표시할 날짜에 요일을 붙인다', () => {
 test('달과 해를 넘어 날짜를 옮긴다', () => {
   expect(addDays('2026-12-31', 1)).toBe('2027-01-01')
   expect(addDays('2028-03-01', -1)).toBe('2028-02-29')
+})
+
+test('기간을 표시하고, 해가 바뀔 때만 뒤쪽에도 연도를 붙인다', () => {
+  expect(formatPeriod(weekOf('2026-12-27'))).toBe('2026년 12월 21일~12월 27일')
+  expect(formatPeriod(weekOf('2026-12-31'))).toBe('2026년 12월 28일~2027년 1월 3일')
 })

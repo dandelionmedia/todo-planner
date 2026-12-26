@@ -18,7 +18,7 @@ function App({ store }: { store: Store }) {
         />
       )}
       {status === 'loading' && <p>불러오는 중입니다.</p>}
-      {status === 'ready' && !unreadable && <Board tasks={data.tasks} run={store.run} />}
+      {status === 'ready' && !unreadable && <Board data={data} run={store.run} />}
     </main>
   )
 }

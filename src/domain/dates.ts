@@ -39,7 +39,7 @@ export function weekOf(date: DateString): { start_date: DateString; end_date: Da
   return { start_date, end_date: addDays(start_date, 6) }
 }
 
-interface Period {
+export interface Period {
   start_date: DateString
   end_date: DateString
 }
@@ -61,4 +61,17 @@ export function formatDate(date: DateString): string {
     day: 'numeric',
     weekday: 'long',
   })
+}
+
+/** 화면 표시용. 예: 2026년 12월 21일~12월 27일. 해가 바뀌면 뒤쪽에도 연도를 붙인다. */
+export function formatPeriod({ start_date, end_date }: Period): string {
+  const format = (date: DateString, withYear: boolean) =>
+    toUtc(date).toLocaleDateString('ko-KR', {
+      timeZone: 'UTC',
+      year: withYear ? 'numeric' : undefined,
+      month: 'long',
+      day: 'numeric',
+    })
+  const crossesYear = start_date.slice(0, 4) !== end_date.slice(0, 4)
+  return `${format(start_date, true)}~${format(end_date, crossesYear)}`
 }

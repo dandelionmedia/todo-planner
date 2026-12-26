@@ -1,14 +1,24 @@
 import { useState } from 'react'
 import ConfirmDialog from '../../components/ConfirmDialog.tsx'
+import { formatDate } from '../../domain/dates.ts'
 import { deleteTask, updateTask } from '../../domain/operations.ts'
-import type { Task, TaskStatus } from '../../domain/types.ts'
+import type { Task, TaskStatus, WeeklyPlan } from '../../domain/types.ts'
 import type { Store } from '../../state/store.ts'
 import { statuses } from './status.ts'
 import TaskForm from './TaskForm.tsx'
 
-function TaskCard({ task, run }: { task: Task; run: Store['run'] }) {
+interface Props {
+  task: Task
+  plans: WeeklyPlan[]
+  /** 여러 날짜의 할 일이 섞여 있을 때 켠다 */
+  showDate: boolean
+  run: Store['run']
+}
+
+function TaskCard({ task, plans, showDate, run }: Props) {
   const [mode, setMode] = useState<'view' | 'edit' | 'delete'>('view')
   const close = () => setMode('view')
+  const plan = plans.find((item) => item.id === task.weekly_plan_id)
 
   if (mode === 'edit') {
     return (
@@ -16,8 +26,10 @@ function TaskCard({ task, run }: { task: Task; run: Store['run'] }) {
         <TaskForm
           label={`${task.title} 수정`}
           submitLabel="저장"
+          plans={plans}
           initialTitle={task.title}
           defaultDate={task.date}
+          defaultPlanId={task.weekly_plan_id}
           onCancel={close}
           onSubmit={async (values) => {
             const result = await run(updateTask(task.id, values))
@@ -32,6 +44,8 @@ function TaskCard({ task, run }: { task: Task; run: Store['run'] }) {
   return (
     <li className="card">
       <p className="card-title">{task.title}</p>
+      {showDate && <p className="card-meta">{formatDate(task.date)}</p>}
+      {plan && <p className="card-meta">주간 계획: {plan.title}</p>}
       <div className="card-controls">
         <select
           aria-label={`${task.title} 상태`}

@@ -1,101 +1,79 @@
 import { useId, useState } from 'react'
-import type { FormEvent } from 'react'
-import type { DateString } from '../../domain/types.ts'
+import ItemForm from '../../components/ItemForm.tsx'
+import { isInPeriod } from '../../domain/dates.ts'
+import type { TaskInput } from '../../domain/operations.ts'
+import type { DateString, WeeklyPlan } from '../../domain/types.ts'
 import type { RunResult } from '../../state/store.ts'
-
-export interface TaskFormValues {
-  title: string
-  date: DateString
-}
 
 interface Props {
   label: string
   submitLabel: string
+  plans: WeeklyPlan[]
   initialTitle?: string
-  /** 사용자가 날짜를 직접 고르기 전까지 이 값을 따라간다. */
+  /** 사용자가 직접 고르기 전까지 아래 두 값을 따라간다. */
   defaultDate: DateString
-  onSubmit: (values: TaskFormValues) => Promise<RunResult>
+  defaultPlanId: string | null
+  onSubmit: (values: TaskInput) => Promise<RunResult>
   onCancel?: () => void
 }
 
-function TaskForm({
-  label,
-  submitLabel,
-  initialTitle = '',
-  defaultDate,
-  onSubmit,
-  onCancel,
-}: Props) {
+function TaskForm({ plans, defaultDate, defaultPlanId, onSubmit, ...formProps }: Props) {
   const id = useId()
-  const [title, setTitle] = useState(initialTitle)
   const [pickedDate, setPickedDate] = useState<DateString | null>(null)
-  const [error, setError] = useState<{ code: string; message: string } | null>(null)
+  // null은 "연결 안 함"을 고른 것이고, undefined는 아직 고르지 않은 것이다
+  const [pickedPlanId, setPickedPlanId] = useState<string | null | undefined>(undefined)
+
   const date = pickedDate ?? defaultDate
-
-  async function handleSubmit(event: FormEvent) {
-    event.preventDefault()
-    const result = await onSubmit({ title, date })
-    if (result.ok) {
-      setTitle(initialTitle)
-      setPickedDate(null)
-      setError(null)
-    } else {
-      // 실패하면 입력한 내용을 그대로 둔다
-      setError(result.error)
-    }
-  }
-
-  // 저장소 오류는 화면 위쪽의 ErrorNotice가 알린다
-  const titleError = error?.code === 'empty-title'
-  const dateError = error?.code === 'invalid-date'
-  const showError = error !== null && !error.code.endsWith('-failed') && error.code !== 'corrupt-data'
+  const selected = plans.find(
+    (plan) => plan.id === (pickedPlanId === undefined ? defaultPlanId : pickedPlanId),
+  )
+  // 날짜를 바꿔 기간을 벗어난 계획도 선택된 채로 남긴다. 연결을 몰래 해제하지 않고 저장할 때 알린다.
+  const options = plans.filter((plan) => plan === selected || isInPeriod(date, plan))
 
   return (
-    <form className="task-form" aria-label={label} noValidate onSubmit={handleSubmit}>
-      <div className="field grow">
-        <label htmlFor={`${id}-title`}>제목</label>
-        <input
-          id={`${id}-title`}
-          value={title}
-          autoComplete="off"
-          aria-invalid={titleError}
-          aria-describedby={titleError ? `${id}-error` : undefined}
-          onChange={(event) => {
-            setTitle(event.target.value)
-            setError(null)
-          }}
-        />
-      </div>
-      <div className="field">
-        <label htmlFor={`${id}-date`}>날짜</label>
-        <input
-          id={`${id}-date`}
-          type="date"
-          value={date}
-          aria-invalid={dateError}
-          aria-describedby={dateError ? `${id}-error` : undefined}
-          onChange={(event) => {
-            setPickedDate(event.target.value)
-            setError(null)
-          }}
-        />
-      </div>
-      <div className="actions">
-        {onCancel && (
-          <button type="button" onClick={onCancel}>
-            취소
-          </button>
-        )}
-        <button type="submit" className="primary">
-          {submitLabel}
-        </button>
-      </div>
-      {showError && (
-        <p id={`${id}-error`} className="field-error" role="alert">
-          {error.message}
-        </p>
+    <ItemForm
+      {...formProps}
+      onSubmit={async (title) => {
+        const result = await onSubmit({ title, date, weekly_plan_id: selected?.id ?? null })
+        if (result.ok) {
+          setPickedDate(null)
+          setPickedPlanId(undefined)
+        }
+        return result
+      }}
+    >
+      {(invalid) => (
+        <>
+          <div className="field">
+            <label htmlFor={`${id}-date`}>날짜</label>
+            <input
+              id={`${id}-date`}
+              type="date"
+              value={date}
+              onChange={(event) => setPickedDate(event.target.value)}
+              {...invalid('invalid-date', 'task-outside-plan')}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor={`${id}-plan`}>주간 계획</label>
+            <select
+              id={`${id}-plan`}
+              value={selected?.id ?? ''}
+              onChange={(event) => setPickedPlanId(event.target.value || null)}
+              {...invalid('task-outside-plan')}
+            >
+              <option value="">연결 안 함</option>
+              {options.map((plan) => (
+                <option key={plan.id} value={plan.id}>
+                  {plan.title}
+                  {isInPeriod(date, plan) ? '' : ' (기간 벗어남)'}
+                </option>
+              ))}
+            </select>
+          </div>
+        </>
       )}
-    </form>
+    </ItemForm>
   )
 }
 

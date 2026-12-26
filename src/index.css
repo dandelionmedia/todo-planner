@@ -91,14 +91,14 @@ button:hover {
   gap: 8px;
 }
 
-.task-form {
+.item-form {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 12px;
 }
 
-main > .task-form {
+main > .item-form {
   padding: 16px;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -115,7 +115,8 @@ main > .task-form {
   font-size: 0.875rem;
 }
 
-.field input {
+.field input,
+.field select {
   width: 100%;
 }
 
@@ -148,13 +149,13 @@ main > .task-form {
   background: #fdeceb;
 }
 
-.board-header {
+.section-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: 28px 0 12px;
+  margin-bottom: 12px;
 }
 
 .date-nav {
@@ -249,5 +250,102 @@ dialog p {
 @media (max-width: 720px) {
   .board {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+main > .item-form,
+.weekly-plans {
+  margin-bottom: 20px;
+}
+
+.section-header h2 {
+  overflow-wrap: anywhere;
+}
+
+.weekly-plans > .item-form,
+.weekly-plans .card {
+  padding: 16px;
+}
+
+.weekly-plans > .item-form {
+  margin-bottom: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.plan-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hint,
+.card-meta {
+  color: var(--muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 8px;
+}
+
+.progress progress {
+  flex: 1 1 100px;
+  height: 10px;
+  accent-color: #2e7d4f;
+}
+
+.view-switch {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.view-switch label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.view-switch input {
+  min-height: 0;
+  accent-color: var(--accent);
+}
+
+.view-switch label:has(:disabled) {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.plan-select {
+  max-width: 100%;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 긴 계획 이름 때문에 제목 입력칸이 좁아지지 않게 한다 */
+@media (min-width: 721px) {
+  .field select {
+    max-width: 220px;
   }
 }

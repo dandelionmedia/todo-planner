@@ -9,6 +9,13 @@ export interface StorageError {
   message: string
 }
 
+/** 저장소 오류는 화면 전체에 알리고, 규칙 위반은 입력한 자리에 표시한다. */
+export function isStorageError(error: RuleError | StorageError): error is StorageError {
+  return (
+    error.code === 'corrupt-data' || error.code === 'load-failed' || error.code === 'save-failed'
+  )
+}
+
 export interface StoreState {
   /** 첫 읽기가 끝나기 전에는 `loading` */
   status: 'loading' | 'ready'

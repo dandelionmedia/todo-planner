@@ -1,25 +1,8 @@
 import { expect, test } from '@playwright/test'
-import type { Page } from '@playwright/test'
+import { addForm, addTask, column, korea, NOW, openApp, statusOf } from './helpers.ts'
 
-// 한국 시각 오전 0시 30분. UTC로는 아직 26일이라 날짜 처리가 틀리면 바로 드러난다.
-const NOW = '2026-12-27T00:30:00+09:00'
-
-test.use({ timezoneId: 'Asia/Seoul', locale: 'ko-KR' })
-
-test.beforeEach(async ({ page }) => {
-  await page.clock.setFixedTime(NOW)
-  await page.goto('./')
-})
-
-const column = (page: Page, name: string) => page.getByRole('region', { name })
-const addForm = (page: Page) => page.getByRole('form', { name: '할 일 추가' })
-const statusOf = (page: Page, title: string) => page.getByLabel(`${title} 상태`)
-
-async function addTask(page: Page, title: string, date?: string) {
-  await addForm(page).getByLabel('제목').fill(title)
-  if (date) await addForm(page).getByLabel('날짜').fill(date)
-  await addForm(page).getByRole('button', { name: '추가' }).click()
-}
+test.use(korea)
+test.beforeEach(({ page }) => openApp(page))
 
 test('오늘 할 일을 만들면 시작 전 열에 나타나고 새로고침해도 남는다', async ({ page }) => {
   await expect(page.getByRole('heading', { name: '12월 27일 일요일' })).toBeVisible()
@@ -74,7 +57,7 @@ test('삭제를 취소하면 남고 확인하면 사라진다', async ({ page })
 
 test('고른 날짜의 할 일만 보인다', async ({ page }) => {
   await addTask(page, '오늘 할 일')
-  await addTask(page, '새해 할 일', '2027-01-01')
+  await addTask(page, '새해 할 일', { date: '2027-01-01' })
   // 다른 날짜로 추가하면 보드가 그 날짜로 옮겨 간다
   await expect(page.getByRole('heading', { name: '1월 1일 금요일' })).toBeVisible()
   await expect(page.getByRole('listitem')).toHaveText([/새해 할 일/])

@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { isDateString, isInPeriod, overlapsYear, today, weekOf } from './dates.ts'
+import { addDays, formatDate, isDateString, isInPeriod, overlapsYear, today, weekOf } from './dates.ts'
 
 afterEach(() => {
   vi.unstubAllEnvs()
@@ -47,4 +47,13 @@ test('형식이 다르거나 실제로 없는 날짜를 거부한다', () => {
   for (const value of ['2026-02-29', '2026-13-01', '2026-1-1', '', null, 20261227]) {
     expect(isDateString(value)).toBe(false)
   }
+})
+
+test('화면에 표시할 날짜에 요일을 붙인다', () => {
+  expect(formatDate('2026-12-27')).toBe('12월 27일 일요일')
+})
+
+test('달과 해를 넘어 날짜를 옮긴다', () => {
+  expect(addDays('2026-12-31', 1)).toBe('2027-01-01')
+  expect(addDays('2028-03-01', -1)).toBe('2028-02-29')
 })

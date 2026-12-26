@@ -12,7 +12,7 @@ function fromUtc(date: Date): DateString {
   return `${pad(date.getUTCFullYear(), 4)}-${pad(date.getUTCMonth() + 1, 2)}-${pad(date.getUTCDate(), 2)}`
 }
 
-function addDays(date: DateString, days: number): DateString {
+export function addDays(date: DateString, days: number): DateString {
   const result = toUtc(date)
   result.setUTCDate(result.getUTCDate() + days)
   return fromUtc(result)
@@ -51,4 +51,14 @@ export function isInPeriod(date: DateString, period: Period): boolean {
 /** 기간 중 하루라도 해당 연도에 속하는지 */
 export function overlapsYear(period: Period, year: number): boolean {
   return Number(period.start_date.slice(0, 4)) <= year && year <= Number(period.end_date.slice(0, 4))
+}
+
+/** 화면 표시용. 예: 12월 27일 일요일 */
+export function formatDate(date: DateString): string {
+  return toUtc(date).toLocaleDateString('ko-KR', {
+    timeZone: 'UTC',
+    month: 'long',
+    day: 'numeric',
+    weekday: 'long',
+  })
 }
